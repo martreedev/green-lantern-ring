@@ -1,5 +1,6 @@
 """Green Lantern ring v3: v2 band with the v1 emblem face on top.
 
+Oversized to be worn over a glove: the bore, band and face are all scaled up.
 Run with FreeCAD 1.1:  freecadcmd ring_v3.py
 Writes cad/ring_v3.FCStd and stl/ring_v3_body.stl, stl/emblem_insert_v3.stl.
 Frame: finger axis = Y, face on +Z.
@@ -9,7 +10,7 @@ import os
 import FreeCAD as App, Part, Mesh
 from FreeCAD import Vector as V
 
-ID        = 23.0    # finished bore; printed oversized, paint closes it back up
+ID        = 23.0    # over-glove bore after paint; not a bare-finger size
 PAINT     = 0.2     # per surface: primer + colour + clear
 WALL      = 3.5     # band thickness under the face
 T_SIDE    = 2.0     # band thickness at the sides and palm

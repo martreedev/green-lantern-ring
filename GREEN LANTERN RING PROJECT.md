@@ -2,7 +2,7 @@
 
 The complete build guide for the three pieces of this costume prop:
 
-1. **The ring** – a transparent green signet ring with one high-power green LED.
+1. **The ring** – a transparent green signet ring with one high-power green LED, oversized to wear over a glove.
 2. **The forearm controller** – a squeeze sensor in the glove, two small pods on the forearm.
 3. **The lantern (power battery)** – a display prop with a slot that the ring presses to "charge".
 
@@ -93,6 +93,7 @@ The original order exports are in `materials needed/`.
 |---|---|---|---|
 | Green LED, Luminus **SST-10-G-B130-F530** | [1214-SST-10-G-B130-F530CT-ND](https://www.digikey.com/en/products/result?keywords=1214-SST-10-G-B130-F530CT-ND) | 1 | 3.45 × 3.45 mm, 1.98 mm tall, 2.6 V typ, 350 mA |
 | 30 AWG silicone wire, 2 colours | any | ~0.5 m | Two wires: LED + and – |
+| **Black gloves** | [Amazon B0D4Y9BDZL](https://www.amazon.com/dp/B0D4Y9BDZL?psc=1) | 1 pair | The ring and FSR are fitted into these; a wire hole is cut at the middle-finger knuckle |
 | CA glue / 2-part epoxy | any | | LED, insert |
 
 The LED's datasheet is Luminus PDS-002894. It is a 3535 package with an anode, an isolated thermal
@@ -187,6 +188,11 @@ v3 uses the **v2 band** (10 mm palm taper, enamel triangles, corner channels) wi
 (top/bottom bars and side crescents, Ø13 mm flat insert, no dome). The face is wider than the band, so
 it overhangs the band all round. The ring's finger axis is Y and the face points +Z in CAD.
 
+**The whole ring is deliberately oversized because it is worn over a glove, not on a bare finger.**
+The 23 mm bore, the thicker band and the wider face are all sized to clear glove fabric and seams.
+This is not a US ring size and it will be loose on a bare finger. If you are not wearing it over a
+glove, scale the model down and re-check the insert fit.
+
 The older models are kept for reference:
 
 - `ring.py` – v1, bars + crescents on a 16 mm palm band. Same face as v3.
@@ -247,6 +253,26 @@ driven at 20–50 mA for Aura and 350 mA for Blast; the firmware limits Blast to
    (LED 1.98 + gap 2.37 + wall 1.75).
 
 Wire the ring's two wires to a JST-PH plug that matches `J1` on the driver. Red = LED anode (+).
+
+### 5.5 Put the ring on the glove
+
+Do this last, when the ring is **completely finished**: LED glued, wires connected and tested, paint
+and clear coat fully cured, insert glued.
+
+1. Put the glove on, or stuff it so it holds its shape, and mark the middle finger knuckle where the
+   ring will sit.
+2. Cut a small hole through the glove at that mark — just big enough for the two wires.
+3. Feed the wires through the hole from the outside, then down the back of the hand and along the
+   forearm inside the glove and sleeve.
+4. Paint the short length of wire still visible between the ring and the glove hole **black**, matching
+   black gloves. That hides the wire and makes the ring look like it is simply sitting on top of the
+   glove.
+5. Leave a little slack over the knuckle so the wire does not pull when you make a fist, and add a
+   strain relief inside the glove.
+6. Plug the wires into the driver pod's wrist end.
+
+Gloves used for this build: **[black gloves, Amazon B0D4Y9BDZL](https://www.amazon.com/dp/B0D4Y9BDZL?psc=1)**.
+The palm sensor pad goes inside the same glove; see [6.6](#66-glove-wiring).
 
 ---
 
@@ -355,7 +381,9 @@ VCC. Switch off before flashing.
 ### 6.6 Glove wiring
 
 - **Ring:** 2 wires from the ring's edge groove, along the back of the middle finger and the back of
-  the hand, to the driver pod's wrist end. JST-PH plug.
+  the hand, to the driver pod's wrist end. JST-PH plug. The wires leave the ring through a small hole
+  cut in the glove at the middle-finger knuckle; the exposed section is painted black to match the
+  glove. The full sequence is in [5.5](#55-put-the-ring-on-the-glove).
 - **FSR:** 2 wires from the palm pad, around the pinky side of the hand (away from the thumb), bundled
   with the ring wires. JST-PH plug.
 
@@ -766,7 +794,7 @@ and `ring.pre-halo.FCStd`. Kept for history; not part of the build.
 
 | Name | Value | Meaning |
 |---|---|---|
-| `ID` | 23.0 | finished bore; printed 23.4, paint closes it |
+| `ID` | 23.0 | finished bore over a glove, not a bare finger; printed 23.4, paint closes it |
 | `PAINT` | 0.2 | per surface |
 | `WALL` / `T_SIDE` | 3.5 / 2.0 | band under the face / at the sides |
 | `BAND_TOP` / `BAND_BOT` | 20 / 10 | band width at face / palm |
