@@ -565,8 +565,7 @@ MAX98357A: BCLK → GPIO 15, LRC → GPIO 16, DIN → GPIO 17, VIN → 5 V. Butt
 - If you change a WAV, convert it with `wav_to_header.py` at 22050 Hz. Never mix sample rates; changing
   the I2S rate at runtime can leave the driver dead until power is cycled.
 
-`sound effects/` used to hold copies of the two WAVs. The canonical files are in
-`lantern/audio/`.
+The canonical WAVs are in `lantern/audio/`.
 
 ---
 
