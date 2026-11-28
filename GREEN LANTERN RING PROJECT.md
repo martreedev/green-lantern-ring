@@ -70,6 +70,11 @@ Print settings that were used:
   all perimeter and no infill pattern shows through the light.
 - Every STL is already in its print orientation. **Do not let the slicer auto-rotate them.**
 
+> **Slice your own G-code.** The `.gcode.3mf` files in the `gcode/` folders were sliced for a Bambu
+> Lab A1 mini with the specific filament used on this build. If you have a different printer, nozzle,
+> filament brand or colour, slice the STLs yourself with your own printer profile. The STLs are the
+> source files; the 3MFs are only there as a reference for the settings that worked.
+
 **Supports:** all lantern parts are designed to print without supports except the medallion boss and
 the medallion plate. Leave supports *off* for those two and let the slicer bridge the slot. The ring
 body is the one part that may want a small support patch under the band lip (build plate only).
