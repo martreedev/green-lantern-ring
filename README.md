@@ -19,8 +19,8 @@ full parts list, print settings, wiring, assembly steps and a section for every 
 * **Forearm:** `forearm/stl/pod housing/pod_*_base.stl` + `pod_*_lid.stl` (white/black PLA)
 * **Lantern:** every STL in `lantern/stl/` (white + transparent green PLA)
 
-Sliced Bambu projects (`.gcode.3mf`) are in each project's `gcode/` folder if you want the
-exact settings that were used.
+Sliced Bambu projects (`.gcode.3mf`) are in the project's `gcode/` folder (for the forearm:
+`stl/pod housing/gcode/`) if you want the exact settings that were used.
 
 ## Regenerating the models
 

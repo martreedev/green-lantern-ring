@@ -98,7 +98,7 @@ pad and a cathode on the underside; the cathode corner is chamfered.
 
 | Part | DigiKey / source | Qty | Notes |
 |---|---|---|---|
-| **Inland Pro Micro** (ATmega32U4, 5 V/16 MHz) | Micro Center | 1 | Solder wires directly, no headers |
+| **Inland Pro Micro** (ATmega32U4, 5 V/16 MHz) | Micro Center | 1 | Perfboard version: solder wires directly, no headers. Carrier PCB: header pins |
 | 1S LiPo pouch, 500–1100 mAh, **protected**, JST-PH | Amazon | 1 | 41 × 25 × 10 mm fits the power pod |
 | **TP4056 USB-C charger with DW01 protection** | Amazon | 1 | The 6-pin IN/OUT version |
 | **FSR 402** force sensor | [1027-1018-ND](https://www.digikey.com/en/products/result?keywords=1027-1018-ND) | 1 | Ø12.7 mm active area, 34-00015 tail |
@@ -294,7 +294,21 @@ Files are in `forearm/pcb/driver_pcb/`.
    (small setup fee).
 
 Pre-soldered parts: R1 68k, R2 10k, R3 100 Ω, R4/R6/R7 100k, R5 1 Ω 1 %, R8 4.7k, C1 1 µF,
-C2/C3 100 nF, Q1 AO3400A, U1 MCP6001.
+C2/C3 100 nF, Q1 AO3400A, U1 MCP6001. LCSC part numbers if you want to source them yourself:
+
+| Ref | Part | LCSC |
+|---|---|---|
+| R1 | 68k 0603 | [C23231](https://www.lcsc.com/product-detail/C23231.html) |
+| R2 | 10k 0603 | [C25804](https://www.lcsc.com/product-detail/C25804.html) |
+| R3 | 100 Ω 0603 | [C22775](https://www.lcsc.com/product-detail/C22775.html) |
+| R4, R6, R7 | 100k 0603 | [C25803](https://www.lcsc.com/product-detail/C25803.html) |
+| R5 | 1 Ω 1 % 1206 | [C17928](https://www.lcsc.com/product-detail/C17928.html) |
+| R8 | 4.7k 0603 | [C23162](https://www.lcsc.com/product-detail/C23162.html) |
+| C1 | 1 µF 0603 | [C15849](https://www.lcsc.com/product-detail/C15849.html) |
+| C2, C3 | 100 nF 0603 | [C14663](https://www.lcsc.com/product-detail/C14663.html) |
+| Q1 | AO3400A SOT-23 | [C20917](https://www.lcsc.com/product-detail/C20917.html) |
+| U1 | MCP6001T-I/OT | [C116490](https://www.lcsc.com/product-detail/C116490.html) |
+| J1, J2 | S2B-PH-K-S | [C173752](https://www.lcsc.com/product-detail/C173752.html) |
 
 You add:
 
