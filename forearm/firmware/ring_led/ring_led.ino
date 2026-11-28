@@ -26,7 +26,7 @@ const int PWM_MAX = 255;
 
 const float TRIGGER = 2800.0 / 4095.0;
 const float RELEASE = 0.55;             // hysteresis
-const int   BLAST_DUTY = PWM_MAX * 100 / 100;   // 68 % gives ~350 mA at VCC 4 V
+const int   BLAST_DUTY = PWM_MAX * 68 / 100;    // 68 % gives ~350 mA at VCC 4 V
 const unsigned long FADE_UP_MS = 3000;
 const unsigned long FADE_DOWN_MS = 1650;
 const unsigned long MAX_ON_MS = 4650;     // Blast length, for heat

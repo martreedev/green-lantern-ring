@@ -61,7 +61,6 @@ in order (paint before glue, firmware before closing a pod, LED before the inser
 | **Transparent green PLA** (light–medium green, not silk or matte) | ring body, ring insert, lantern glass, lantern medallion stack | The glow comes from the plastic itself. Clear is not optional here. |
 | **White PLA** | all lantern structural parts | Takes primer and paint well. |
 | **Black or white PLA** | forearm pods | Any colour; they live under a sleeve. |
-| **PETG** (optional) | nothing required | PLA is fine for all of this. |
 
 Print settings that were used:
 
@@ -80,8 +79,8 @@ The ring insert has built-in support pins – turn slicer supports off for it.
 
 ## 3. Parts list
 
-Prices are from the original DigiKey order and will drift. Links go to a DigiKey search for the exact
-part number, which works even when the product page moves.
+Links go to a DigiKey search for the exact part number, which works even when the product page moves.
+The original order exports are in `bom/`.
 
 ### 3.1 Ring
 
@@ -401,9 +400,9 @@ GPIO D9 ─ 68k ─┬─ op-amp (+)
 op-amp supply: VCC (~4 V) / GND
 ```
 
-- **Current:** I = V(+) / 1 Ω. With the 68k/10k divider, 100 % duty is ≈ 0.42 V → **≈ 420 mA**. The
-  firmware caps Blast at 350 mA.
-- **Modes:** Aura 20–50 mA (5–12 % duty), Blast 350 mA (~83 %). At 350 mA the path needs about
+- **Current:** I = V(+) / 1 Ω. With the 68k/10k divider, 100 % duty is ≈ VCC × 10/78 ≈ 0.51 V →
+  **≈ 510 mA at VCC 4 V**. The firmware caps Blast at 350 mA (68 % duty).
+- **Modes:** Aura 20–50 mA (about 5–12 % duty), Blast 350 mA (~68 %). At 350 mA the path needs about
   3.0 V (LED 2.6–2.9 + 0.35 sense + FET), so full Blast holds down to almost 3.3 V.
 - **PWM:** D9, 20 kHz (fast PWM, `ICR1` 799) with the 1 µF filter making smooth DC. Plain
   `analogWrite()` at 490 Hz leaves ripple on the setpoint.
