@@ -85,7 +85,7 @@ The ring insert has built-in support pins – turn slicer supports off for it.
 ## 3. Parts list
 
 Links go to a DigiKey search for the exact part number, which works even when the product page moves.
-The original order exports are in `bom/`.
+The original order exports are in `materials needed/`.
 
 ### 3.1 Ring
 
@@ -917,7 +917,7 @@ LED− to GND may read ~0.5 V one way (the MOSFET body diode); that is normal.
 ```
 GREEN LANTERN RING PROJECT.md   this file
 README.md                       short landing page
-bom/                            DigiKey cart and order exports
+materials needed/               DigiKey cart and order exports
 ring/
   ring.py  ring_v2.py  ring_v3.py
   cad/                          .FCStd assemblies

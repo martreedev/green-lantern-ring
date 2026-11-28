@@ -37,11 +37,11 @@ Each script writes into its own `stl/` and `cad/` folders.
 ## Repo layout
 
 ```
-ring/        ring models, STLs, reference images
-lantern/     lantern model, STLs, audio, firmware
-forearm/     pod model, driver PCB (KiCad), firmware, tools
-bom/         DigiKey cart / order exports
-legacy/      superseded models and the old one-piece forearm box
+ring/                ring models, STLs, reference images
+lantern/             lantern model, STLs, audio, firmware
+forearm/             pod model, driver PCB (KiCad), firmware, tools
+materials needed/    DigiKey cart / order exports
+legacy/              superseded models and the old one-piece forearm box
 ```
 
 Licence: personal project, no licence applied. Ask before republishing the models.
