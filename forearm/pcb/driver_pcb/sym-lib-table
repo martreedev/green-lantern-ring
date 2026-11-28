@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "forearm") (type "KiCad") (uri "${KIPRJMOD}/forearm.kicad_sym") (options "") (descr "Forearm driver project symbols"))
+)

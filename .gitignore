@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# FreeCAD backups
+*.FCBak
+*.FCStd1
+
+# KiCad local/editor state
+*.kicad_prl
+_autosave-*
+*.bak
+
+# Editors / OS
+.vscode/
+.theia/
+Thumbs.db
+desktop.ini
+.DS_Store

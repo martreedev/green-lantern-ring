@@ -1,0 +1,140 @@
+FOREARM BOX - WIRING CONNECTIONS
+(matches forearm_schematic.png and forearm_perfboard.png)
+
+Hole positions are (col, row) on the 18 x 10 perfboard, top view:
+  col 0 = wrist end (plugs), col 17 = elbow end (Pro Micro bay)
+  row 0 = the GND-bus edge, row 9 = the opposite edge
+"->" means "connects to". Every link is made on the underside of the board.
+  [bridge]     = neighbouring holes: solder bridge or a short bare wire
+  [insulated]  = longer run: use insulated wire
+
+
+============================================================
+1. OFF-BOARD PARTS
+============================================================
+
+LiPo battery (JST-PH lead)
+  red   (+)  -> TP4056 B+
+  black (-)  -> TP4056 B-
+
+TP4056 charger (USB-C + protection)
+  B+    -> battery red (+)
+  B-    -> battery black (-)
+  OUT+  -> SW1 middle pin
+  OUT-  -> GND bus (perfboard row 0)
+  USB-C -> charging only
+
+SW1 slide switch (SLW-883935, 3 pins)
+  middle pin       -> TP4056 OUT+
+  outer pin (ON)   -> (9,7) on the perfboard. This wire is VBAT.
+  other outer pin  -> nothing
+  (Check with a meter which outer pin connects to the middle when the knob is in the ON position.)
+
+Inland Pro Micro
+  RAW  -> VBAT tie point (17,3)    (battery in; the board's own regulator makes VCC)
+  VCC  -> U1 pin 6 at (8,7)       (about 4 V: battery minus ~0.1 V. Powers the op-amp)
+  GND  -> GND bus (row 0)
+  D9   -> R1 lead at hole (4,7)        (LED brightness PWM)
+  D7   -> J2 pin 1 at hole (2,2)       (powers the squeeze sensor)
+  A0   -> R8 top lead at hole (3,3)    (squeeze sensor reading)
+  A1   -> R7 top lead at hole (9,3)    (battery voltage reading)
+
+Ring LED (in the ring, through the ring plug J1)
+  LED anode   -> J1 +
+  LED cathode -> J1 -
+
+Squeeze sensor FSR 402 (in the glove, through J2)
+  leg 1 -> J2 pin 1
+  leg 2 -> J2 pin 2     (an FSR has no polarity: either leg can go either way)
+
+
+============================================================
+2. PERFBOARD PARTS
+============================================================
+
+No regulator (the Pololu S7V8F3 was removed). Holes (17,1), (17,2), (17,4) stay empty.
+(17,3) = VBAT tie point (the old regulator VIN hole)
+  -> R6 top at (9,7)                            [insulated]  (the regulator's old VIN jumpers: keep them)
+  -> J1 + at (2,7)                              [insulated]
+  -> Pro Micro RAW
+  Remove the regulator's old GND jumper (17,2)-(10,1) and VOUT jumper (17,1)-(8,7).
+  Off-board wires: SW1 ON pin -> (9,7); TP4056 OUT- and Pro Micro GND -> GND bus row 0;
+  Pro Micro VCC -> (8,7); Pro Micro RAW -> (17,3)
+
+J1  ring plug (JST-PH, pins in col 2)
+  +  (2,7) -> VBAT tie point (17,3)            [insulated]
+  -  (2,6) -> Q1 drain D (10,7)                 [insulated, thickest wire: carries up to 350 mA]
+
+J2  squeeze-sensor plug (JST-PH, pins in col 2)
+  pin 1 (2,2) -> Pro Micro D7
+  pin 2 (2,3) -> R8 top (3,3) -> C3 top (4,3)   [bridge along row 3]
+
+U1  MCP6001 op-amp on its adapter (pins in cols 5 and 8)
+  pin 1 VOUT (5,7) -> R3 left end (5,8)                         [bridge]
+  pin 2 VSS  (5,6) -> GND bus (row 0)                           [insulated]
+  pin 3 VIN+ (5,5) -> (5,4) -> R1 bottom (4,4)                  [bridge]
+                     (5,4) -> R2 top (5,3) -> C1 top (6,3)      [bridge]
+  pin 4 VIN- (8,5) -> R5 top / Q1 source at (10,5)              [insulated: it jumps over R6's hole (9,5)]
+  pin 5      (8,6) -> nothing
+  pin 6 VDD  (8,7) -> Pro Micro VCC (~4 V)                      [insulated]
+
+Q1  IRLZ44N MOSFET (laid flat, printed face up, legs in col 10)
+  G gate   (10,8) -> (9,8) -> R3 right end (8,8)                [bridge]
+                   -> R4 right end (10,9)                       [bridge]
+  D drain  (10,7) -> J1 - (2,6)                                 [insulated, thick]
+  S source (10,6) -> (10,5): R5 top, and on to U1 pin 4         [bridge]
+  The metal tab is the drain. Keep bare wires from touching it.
+
+R1  68k     (4,7) <- Pro Micro D9
+            (4,4) -> U1 pin 3 node (5,4)                        [bridge]
+R2  10k     (5,3) -> U1 pin 3 node (5,4)                        [bridge]
+            (5,0) -> GND bus
+R3  100 ohm (5,8) -> U1 pin 1 (5,7)                             [bridge]
+            (8,8) -> Q1 gate (via (9,8))                        [bridge]
+R4  100k    (10,9) -> Q1 gate (10,8)                            [bridge]
+            (7,9)  -> GND bus (row 0)                           [insulated]
+R5  1 ohm   (10,5) -> Q1 source (10,6), and U1 pin 4            [bridge]
+            (10,2) -> (10,1) -> (10,0) GND bus                  [bridge]
+R6  100k    (9,7) -> VBAT (tie point (17,3), J1 +)
+            (9,4) -> R7 top (9,3)                               [bridge]
+R7  100k    (9,3) -> Pro Micro A1, C2 top (8,3)                 [bridge]
+            (9,0) -> GND bus
+R8  4.7k    (3,3) -> J2 pin 2 (2,3), C3 top (4,3), Pro Micro A0 [bridge]
+            (3,0) -> GND bus
+C1  1 uF    (6,3) -> R2 top (5,3)                               [bridge]
+            (6,1) -> (6,0) GND bus                              [bridge]
+C2  100 nF  (8,3) -> R7 top (9,3)                               [bridge]
+            (8,1) -> (8,0) GND bus                              [bridge]
+C3  100 nF  (4,3) -> R8 top (3,3)                               [bridge]
+            (4,1) -> (4,0) GND bus                              [bridge]
+
+GND bus: a bare wire along row 0 from (2,0) to (10,0), soldered to every hole it passes.
+
+
+============================================================
+3. SAME CONNECTIONS, GROUPED BY NET
+   (use this for continuity checks with a meter, battery unplugged)
+============================================================
+
+VBAT     SW1 ON pin, R6 (9,7), J1 + (2,7), tie point (17,3), Pro Micro RAW
+GND      battery -, TP4056 B- / OUT-, Pro Micro GND, GND bus row 0,
+         R2, R4 (7,9), R5, R7, R8, C1, C2, C3, U1 pin 2
+VCC      Pro Micro VCC, U1 pin 6 (8,7)
+LED-     J1 -, Q1 drain
+SENSE    Q1 source, R5 top, U1 pin 4
+GATE     Q1 gate, R3 (8,8), R4 (10,9)
+OPA_OUT  U1 pin 1, R3 (5,8)
+SET      U1 pin 3, R1 (4,4), R2 (5,3), C1 (6,3)
+PWM      Pro Micro D9, R1 (4,7)
+FSR_PWR  Pro Micro D7, J2 pin 1
+FSR_SIG  Pro Micro A0, J2 pin 2, R8 (3,3), C3 (4,3)
+VSENSE   Pro Micro A1, R6 (9,4), R7 (9,3), C2 (8,3)
+
+Before the first power-on, check for shorts:
+  - VBAT to GND
+  - VCC to GND
+  - LED- to GND
+  - GATE to SENSE
+None of them should beep on the meter's continuity setting.
+  (LED- to GND may show a diode reading (~0.5 V) in ONE direction only. That's the MOSFET's built-in
+   diode and is normal. Beeping in both directions means a short.)

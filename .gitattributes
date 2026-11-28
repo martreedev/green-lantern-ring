@@ -1,0 +1,14 @@
+# Keep binary assets untouched
+*.stl binary
+*.3mf binary
+*.FCStd binary
+*.FCBak binary
+*.psd binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.wav binary
+*.zip binary
+*.step binary
+*.gbr binary
+*.drl binary

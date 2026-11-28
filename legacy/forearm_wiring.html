@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forearm Box Wiring</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --card: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #e2e0d8;
+    --accent: #1f8a4c; --bridge: #2a6fdb; --ins: #c2410c; --code-bg: #f0eee6;
+    --gnd: #222; --vbat: #d62728; --v33: #ff7f0e; --ledk: #8c564b; --sense: #9467bd; --gate: #e377c2;
+    --opa: #17becf; --set: #1f77b4; --pwm: #7f7f7f; --fsig: #2ca02c; --fpwr: #bcbd22; --vsen: #aec7e8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614; --card: #20201d; --text: #ecebe6; --muted: #a3a29b; --line: #34332e;
+      --accent: #4cc17e; --bridge: #6aa0ff; --ins: #ff8a4c; --code-bg: #2a2a26; --gnd: #ddd;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { margin: 0 0 4px; font-size: 1.7rem; }
+  h2 { margin: 40px 0 12px; font-size: 1.25rem; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
+  h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+  nav a { text-decoration: none; color: var(--text); background: var(--card); border: 1px solid var(--line);
+          padding: 4px 12px; border-radius: 999px; font-size: .9rem; }
+  nav a:hover { border-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card .what { color: var(--muted); font-size: .88rem; margin: -4px 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  td, th { text-align: left; padding: 5px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; border-top: 0; }
+  td.pin { white-space: nowrap; font-weight: 600; width: 1%; }
+  code, .hole { font-family: ui-monospace, Consolas, monospace; background: var(--code-bg);
+                padding: 0 4px; border-radius: 4px; font-size: .88em; white-space: nowrap; }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: 0 6px; border-radius: 4px;
+         margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+  .bridge { color: var(--bridge); border: 1px solid var(--bridge); }
+  .done { color: #fff; background: var(--accent); }
+  .half { color: #000; background: #f4c542; }
+  .todo { color: #fff; background: var(--ins); }
+  tr.is-done td { opacity: .6; }
+  .steps > li.is-done-step { opacity: .6; }
+  .steps > li.is-done-step::before { content: "✓"; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  .steps > li { counter-increment: s; position: relative; padding: 10px 0 10px 40px; border-top: 1px solid var(--line); }
+  .steps > li:first-child { border-top: 0; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 10px; width: 26px; height: 26px; border-radius: 50%;
+                        background: var(--accent); color: #fff; font-weight: 700; text-align: center; line-height: 26px; font-size: .85rem; }
+  .steps ul { margin: 6px 0 0; padding-left: 18px; }
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li { padding: 4px 0; }
+  .ins { color: var(--ins); border: 1px solid var(--ins); }
+  .none { color: var(--muted); font-style: italic; }
+  .warn { background: color-mix(in srgb, var(--ins) 12%, var(--card)); border: 1px solid var(--ins);
+          border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  .key { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .9rem; }
+  .net { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+  .conn { background: var(--code-bg); border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; font-size: .9rem; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+  figcaption { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+  ol li, ul li { margin: 4px 0; }
+  @media print { nav { display: none; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Forearm Box Wiring</h1>
+  <p class="sub">Green Lantern ring controller. Matches <code>forearm_schematic.png</code> and <code>forearm_perfboard.png</code>.</p>
+
+  <nav>
+    <a href="#progress">Progress</a>
+    <a href="#next">Next steps</a>
+    <a href="#perfboard-build">Perfboard build</a>
+    <a href="#how">How to read</a>
+    <a href="#diagrams">Diagrams</a>
+    <a href="#offboard">Off-board parts</a>
+    <a href="#perfboard">Perfboard parts</a>
+    <a href="#nets">By net</a>
+    <a href="#checks">Checks</a>
+  </nav>
+
+  <h2 id="progress">Build progress</h2>
+  <div class="grid">
+    <div class="card"><h3>Done</h3>
+      <ul class="checklist">
+        <li><span class="tag done">✓</span> Battery red → TP4056 <b>B+</b>, black → <b>B−</b> (JST plug cut off)</li>
+        <li><span class="tag done">✓</span> TP4056 <b>OUT+</b> → power switch <b>middle leg</b></li>
+        <li><span class="tag done">✓</span> <b>Op-amp</b> soldered onto its SOT-23 adapter, header pins fitted</li>
+        <li><span class="tag done">✓</span> <b>Ring cable</b>: LED anode → red, cathode → black on Adafruit JST cable #1</li>
+        <li><span class="tag done">✓</span> <b>Sensor cable</b>: wires on the FSR's 2 metal pins, run to Adafruit JST cable #2</li>
+        <li><span class="tag done">✓</span> <b>FSR backing</b>: hard circle glued behind the sensor</li>
+        <li><span class="tag done">✓</span> <b>FSR puck</b> glued on the front, centred</li>
+        <li><span class="tag done">✓</span> <b>Pro Micro signal wires</b> on D9, D7, A0, A1, labelled</li>
+        <li><span class="tag done">✓</span> <b>Protoboard arrived</b> (QSYZAIL double-sided kit)</li>
+        <li><span class="tag done">✓</span> <b>Perfboard cut</b> to 18 × 10 holes, corners snipped, "0" and "wrist" marked</li>
+        <li><span class="tag done">✓</span> <b>All 8 resistors</b> soldered on the perfboard (68k in place of 82k)</li>
+        <li><span class="tag done">✓</span> <b>All 3 capacitors</b> soldered (ceramic: 100 nF sensor, 1 µF, 100 nF battery)</li>
+        <li><span class="tag done">✓</span> <b>Both JST sockets</b> soldered (ring socket + at (2,7))</li>
+        <li><span class="tag done">✓</span> <b>Op-amp adapter</b> soldered on the perfboard (pin 1 at (5,7))</li>
+        <li><span class="tag done">✓</span> <b>MOSFET</b> soldered on the perfboard. <b>Pololu regulator removed</b>: the Pro Micro's own regulator runs it from RAW</li>
+        <li><span class="tag done">✓</span> <b>Underside links</b> done and checked for shorts</li>
+      </ul></div>
+    <div class="card"><h3>Waiting on</h3>
+      <ul class="checklist">
+        <li>Power switch <b>ON leg</b> → perfboard VBAT pad <span class="hole">(9,7)</span></li>
+        <li>Pro Micro <b>VCC</b> → op-amp supply pad <span class="hole">(8,7)</span></li>
+        <li>Pro Micro <b>RAW</b> → VBAT tie point <span class="hole">(17,3)</span></li>
+        <li>Pro Micro <b>GND</b> → perfboard GND bus (row 0)</li>
+        <li>TP4056 <b>OUT−</b> → perfboard GND bus (row 0)</li>
+        <li><b>Battery charged</b> through the TP4056's USB-C</li>
+        <li><b>Power test passed</b>: power switch turns the Pro Micro on and off</li>
+        <li>Firmware (not written yet): uses the 68k values, so Blast is about 83 % duty, Aura about 5–12 %</li>
+        <li>Box print: wait until the electronics are built and measured (the perfboard area needs <code>PERF_L</code> 34 → 47 mm, plus real part sizes)</li>
+      </ul></div>
+  </div>
+
+  <h2 id="next">Next steps</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>Finish the power path</b>
+        <ul>
+          <li>power switch <b>ON-leg wire</b> → perfboard VBAT pad <span class="hole">(9,7)</span></li>
+          <li>TP4056 <b>OUT−</b> → perfboard GND bus (row 0)</li>
+        </ul></li>
+      <li><b>Test the power path</b>
+        <ul>
+          <li>Battery charged through the TP4056's USB-C (red LED went off, full LED came on)</li>
+          <li>Power switch ON → Pro Micro power LED lights; OFF → it goes dark</li>
+          <li>Recharging later: red LED = charging, the second LED = full (about 1–1.5 h from flat). Keep the power switch OFF while charging.</li>
+        </ul></li>
+      <li class="is-done-step"><b>Op-amp onto its adapter</b> <span class="tag done">✓ DONE</span>: MCP6001 soldered onto the SOT-23 adapter (pins 1-2-3 on pad 1's edge, pad 5 empty), header pins fitted.
+        <ul><li>Optional bench test: wire it as a voltage follower (adapter pin 6 → 3.3 V, pin 2 → GND, pin 1 → pin 4). Pin 1 should copy pin 3: 0 V, 1.65 V, 3.3 V.</li>
+        <li>Check the adapter's two pin rows are <b>3 holes (7.62 mm) apart</b>, as the perfboard layout assumes.</li></ul></li>
+      <li class="is-done-step"><b>Ring cable</b> <span class="tag done">✓ DONE</span>: ring LED wires soldered to Adafruit JST cable #1, anode to <b>red</b> and cathode to <b>black</b>, heat-shrink over the joints.
+        <ul><li>LED pads: the 2 thin outer strips are anode and cathode (cathode = the side with the chamfered top corner). The thick middle strip is a thermal pad: no wire.</li>
+        <li>Re-test with a CR2032 coin cell (+ to the red wire, − to black) before gluing the LED into the ring.</li></ul></li>
+      <li class="is-done-step"><b>Sensor cable</b> <span class="tag done">✓ DONE</span>: 2 wires on the FSR's 2 metal pins, run to Adafruit JST cable #2, heat-shrink over everything.</li>
+      <li class="is-done-step"><b>Palm sensor pad</b> <span class="tag done">✓ DONE</span>
+        <ul>
+          <li>Backing: a circle of hard material glued behind the FSR <span class="tag done">✓ DONE</span></li>
+          <li>Puck (optional): a small Ø8 × 1.5 mm dome or disc glued on the <b>front</b>, centred on the active area. It focuses fingertip pressure, so readings repeat better. Printed from <code>fsr_puck.stl</code>. <span class="tag done">✓ DONE</span></li>
+        </ul></li>
+      <li class="is-done-step"><b>Pro Micro signal wires</b> <span class="tag done">✓ DONE</span>: 4 stranded 30 AWG wires, about 6 cm, on <b>D9, D7, A0, A1</b>, labelled. They go to the perfboard in the build below.</li>
+      <li><b>Measure</b> the Pro Micro, battery and TP4056 (length × width × tallest point) for the box.</li>
+      <li><b>Firmware</b> (optional now): upload a test sketch from the Arduino IDE. Board: <i>SparkFun Pro Micro 5V/16MHz</i> or <i>Arduino Leonardo</i>.</li>
+    </ol>
+    <div class="warn" style="margin-bottom:0"><b>Slide the power switch OFF before plugging USB into the Pro Micro.</b> With both connected, USB and the battery fight over the VCC pin.</div>
+  </div>
+
+
+  <h2 id="perfboard-build">Perfboard build (protoboard has arrived)</h2>
+  <div class="card">
+    <p class="what" style="margin-top:0">Follow the perfboard image and the <a href="#perfboard">perfboard parts</a> cards for exact holes.
+      Fit the lowest parts first so each one sits flat while you solder it. <b>Power switch OFF</b> the whole time.</p>
+    <ol class="steps">
+      <li class="is-done-step"><b>Cut the board</b> <span class="tag done">✓ DONE</span>
+        <ul>
+          <li>3 × 7 cm board cut to <b>18 × 10 holes</b> (≈ 45.7 × 25.4 mm, long edges trimmed so it's no wider than 27 mm). 2 × 2 holes snipped off both corners at the wrist end.</li>
+          <li>Marked on both sides: <b>"0"</b> on the row 0 (GND bus) edge and <b>"wrist"</b> at the notched end. See <code>perfboard_labels.png</code>.</li>
+        </ul></li>
+      <li class="is-done-step"><b>Resistors</b> <span class="tag done">✓ DONE</span> (laid flat, legs bent at the body, cut after soldering)
+        <ul>
+          <li>4.7k (3,0)–(3,3) · 10k (5,0)–(5,3) · bottom 100k battery (9,0)–(9,3) · 1 Ω (10,2)–(10,5)</li>
+          <li>68k (4,4)–(4,7) · top 100k battery (9,4)–(9,7) · 100 Ω (5,8)–(8,8) · 100k gate (7,9)–(10,9)</li>
+          <li>Check each value with your meter before it goes in. The three 100k resistors look identical.</li>
+          <li><b>68k instead of 82k</b> (your kit has no 82k). Same holes. It raises the maximum LED current from about 360 to <b>about 420 mA</b> at 100 % duty, so the firmware holds Blast at <b>about 83 % duty</b> (350 mA). Aura is about 5–12 %. Nothing else changes.</li>
+        </ul></li>
+      <li class="is-done-step"><b>Capacitors</b> <span class="tag done">✓ DONE</span>
+        <ul>
+          <li>100 nF sensor (4,1)–(4,3) · 1 µF (6,1)–(6,3) · 100 nF battery (8,1)–(8,3)</li>
+        </ul></li>
+      <li class="is-done-step"><b>Sockets</b> <span class="tag done">✓ DONE</span> (JST right-angle male headers)
+        <ul>
+          <li>Ring socket at (2,6)/(2,7) and sensor socket at (2,2)/(2,3), openings facing off the notched wrist end.</li>
+          <li>Bend each socket's 2 mm-spaced pins out slightly to fit the 2.54 mm holes. Plug the ring cable in first to find which pin its <b>red</b> wire lands on: that one goes in <b>(2,7)</b>.</li>
+        </ul></li>
+      <li class="is-done-step"><b>Op-amp adapter</b> <span class="tag done">✓ DONE</span>
+        <ul>
+          <li>Pins 1–3 in column 5 (rows 7, 6, 5), pins 4–6 in column 8 (rows 5, 6, 7). Pin 1 (the "1" pad) goes at <b>(5,7)</b>.</li>
+        </ul></li>
+      <li class="is-done-step"><b>MOSFET</b> <span class="tag done">✓ DONE</span>
+        <ul>
+          <li>Bend the 3 legs down 90° about 2.5 mm from the body. Printed face up, legs in column 10: <b>S (10,6), D (10,7), G (10,8)</b>. The body lies flat toward the elbow end.</li>
+        </ul></li>
+      <li><b>Remove the Pololu regulator</b>
+        <ul>
+          <li>Desolder its 4 pins from <b>column 17, rows 1–4</b>. Pull out its GND jumper (17,2)→(10,1) and VOUT jumper (17,1)→(8,7).</li>
+          <li><b>Keep</b> the two VIN jumpers: they still meet in <span class="hole">(17,3)</span>, which is now the VBAT tie point. (17,1), (17,2), (17,4) stay empty.</li>
+          <li>Off-board wires: switch ON leg → <span class="hole">(9,7)</span>, TP4056 OUT− and Pro Micro GND → GND bus, Pro Micro VCC → <span class="hole">(8,7)</span>, Pro Micro <b>RAW → <span class="hole">(17,3)</span></b>.</li>
+        </ul></li>
+      <li class="is-done-step"><b>Underside links</b> <span class="tag done">✓ DONE</span> (continuity checked), in this order:
+        <ul>
+          <li><span class="tag bridge">BRIDGE</span> short links between neighbouring holes (solid lines in the image)</li>
+          <li><b>GND bus</b>: bare wire along row 0 from (2,0) to (10,0), soldered at every hole</li>
+          <li><span class="tag ins">INSULATED</span> long links (dashed lines). The ring socket − → MOSFET drain wire gets your thickest wire.</li>
+          <li>VBAT tie point (17,3) → top 100k battery (9,7) and ring socket + (2,7).</li>
+        </ul></li>
+      <li><b>Pro Micro signal wires</b> <span class="tag todo">NEXT</span> (already on the Pro Micro: solder their free ends here)
+        <ul>
+          <li>D9 → (4,7) · D7 → (2,2) · A0 → (3,3) · A1 → (9,3)</li>
+        </ul></li>
+      <li><b>Power link</b> (the box is now two pods)
+        <ul>
+          <li>The battery, TP4056 and power switch live in the <b>power pod</b>. A 2-wire cable with a JST-PH plug joins it to the driver pod.</li>
+          <li>Driver pod: link <b>+</b> → <span class="hole">(9,7)</span> (VBAT), link <b>−</b> → GND bus (row 0). Pro Micro GND, VCC and RAW still go to the board as above.</li>
+          <li>Power pod: switch ON leg → link <b>+</b>, TP4056 OUT− → link <b>−</b>.</li>
+        </ul></li>
+      <li><b>Check before power</b>
+        <ul>
+          <li>Look at the underside under bright light for solder bridges, especially between the op-amp pins and around the MOSFET.</li>
+          <li>Run the <a href="#checks">short checks</a>, then the by-net continuity list in <a href="#nets">section 3</a>.</li>
+        </ul></li>
+      <li><b>First power-on</b>
+        <ul>
+          <li>Power switch ON. Op-amp pin 6 to GND ≈ <b>battery − 0.1 V</b> (about 3.6–4.1 V). Nothing gets warm.</li>
+          <li>Then upload a test sketch to the Pro Micro (switch OFF first) to fade the ring LED and read the sensor.</li>
+        </ul></li>
+    </ol>
+  </div>
+
+  <h2 id="how">How to read this</h2>
+  <div class="card">
+    <ul>
+      <li>Hole positions are <span class="hole">(col, row)</span> on the <b>18 × 10</b> perfboard, top view.
+        <b>Col 0</b> = wrist end (plugs), <b>col 17</b> = elbow end (Pro Micro bay).
+        <b>Row 0</b> = the GND-bus edge, <b>row 9</b> = the opposite edge.</li>
+      <li><b>→</b> means "connects to". Every link is made on the <b>underside</b> of the board.</li>
+      <li><span class="tag bridge">BRIDGE</span> neighbouring holes: a solder bridge or a short bare wire.
+        <span class="tag ins">INSULATED</span> a longer run: use insulated wire.</li>
+    </ul>
+    <div class="warn"><b>Board size:</b> this layout (18 × 10 holes, cut from the 3 × 7 cm board) needs the box's perfboard bay lengthened from 34 to 47 mm
+      (<code>PERF_L</code> in <code>forearm_box.py</code>).</div>
+  </div>
+
+  <h2 id="diagrams">Diagrams</h2>
+  <div class="grid" style="grid-template-columns: 1fr;">
+    <figure class="card"><img src="forearm_perfboard.png" alt="Perfboard part placement">
+      <figcaption>Perfboard placement, top view. Solid lines are bridges, dashed lines are insulated wire.</figcaption></figure>
+    <figure class="card"><img src="forearm_schematic.png" alt="Circuit schematic">
+      <figcaption>Full circuit.</figcaption></figure>
+  </div>
+
+  <h2 id="offboard">1. Off-board parts</h2>
+
+  <div class="card">
+    <h3>Connectors at a glance</h3>
+    <p class="what">JST-PH naming: the <b>plug</b> on a cable end has <b>female</b> sockets inside it. The <b>header</b> on a board has <b>male</b> pins. A plug goes onto a header.</p>
+    <table>
+      <tr><th>Link</th><th>Side A</th><th>Side B</th><th>How they join</th></tr>
+      <tr><td class="pin">Battery → charger</td><td>JST-PH 2-pin <b>female plug</b> (came on the battery)</td><td>TP4056 <b>B+ / B− solder pads</b> (no connector)</td><td>Cut the plug off and solder (see the battery card)</td></tr>
+      <tr><td class="pin">Ring → box (ring socket)</td><td>Adafruit 261 cable: JST-PH <b>female plug</b> + 10 cm red/black leads</td><td>S2B-PH-K-S right-angle <b>male header</b> on the perfboard</td><td>Plug in. Solder the ring wires to the cable's bare end</td></tr>
+      <tr><td class="pin">Glove sensor → box (sensor socket)</td><td>Adafruit 261 cable: JST-PH <b>female plug</b></td><td>S2B-PH-K-S <b>male header</b> on the perfboard</td><td>Plug in. The FSR end: wires on its 2 metal pins (see the FSR card)</td></tr>
+      <tr><td class="pin">Everything else</td><td colspan="3">Wires soldered straight to pads or holes. No connectors.</td></tr>
+    </table>
+  </div>
+
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h3>LiPo battery</h3><p class="what">MakerHawk 3.7 V 1100 mAh, protected</p>
+      <div class="conn"><b>Comes with:</b> 2 leads (red, black) ending in a JST-PH 2-pin <b>female plug</b>.<br>
+        <b>Charger side:</b> solder pads, so there's nothing to plug into.<br>
+        <b>Do:</b> cut the plug off <b>one wire at a time</b> (cutting both at once shorts the battery). Strip about 3 mm,
+        tin the end, and solder it to its pad. Finish the first wire before you cut the second.</div>
+      <table>
+        <tr class="is-done"><td class="pin">red (+) wire</td><td>→ TP4056 <b>B+</b> pad <span class="tag done">✓ DONE</span></td></tr>
+        <tr class="is-done"><td class="pin">black (−) wire</td><td>→ TP4056 <b>B−</b> pad <span class="tag done">✓ DONE</span></td></tr>
+      </table>
+      <div class="warn">JST battery colours aren't always standard. Confirm red is + with a meter before soldering.</div></div>
+
+    <div class="card"><h3>TP4056 charger</h3><p class="what">UMLIFE TP4056 USB-C module with DW01 protection, 25 × 16.5 mm</p>
+      <div class="conn"><b>Connections:</b> 4 <b>solder pads</b> on the board, labelled B+, B−, OUT+, OUT−. Solder wires straight to them.<br>
+        <b>USB-C socket:</b> faces the elbow-end wall opening.<br>
+        <b>Wire:</b> the 30 AWG silicone is fine. Keep the leads short.</div>
+      <table>
+        <tr class="is-done"><td class="pin">B+ pad</td><td>→ battery red (+) wire <span class="tag done">✓ DONE</span></td></tr>
+        <tr class="is-done"><td class="pin">B− pad</td><td>→ battery black (−) wire <span class="tag done">✓ DONE</span></td></tr>
+        <tr class="is-done"><td class="pin">OUT+ pad</td><td>→ power switch <b>middle leg</b> <span class="tag done">✓ DONE</span></td></tr>
+        <tr><td class="pin">OUT− pad</td><td>→ perfboard GND bus (row 0)</td></tr>
+        <tr><td class="pin">USB-C socket</td><td class="none">charging only. Never use the Pro Micro's USB port for charging.</td></tr>
+      </table></div>
+
+    <div class="card"><h3>Power switch</h3><p class="what">Same Sky SLW-883935-2A-D, SPDT, 8.8 × 3.9 mm body</p>
+      <div class="conn"><b>Connections:</b> 3 short metal <b>legs</b> (meant for a circuit board). Solder wires straight to the legs and cover each joint with heat-shrink.<br>
+        <b>Mounting:</b> sits in the pocket in the elbow wall, with the knob poking out of the slot.</div>
+      <table>
+        <tr class="is-done"><td class="pin">middle leg</td><td>→ TP4056 <b>OUT+</b> pad <span class="tag done">✓ DONE</span></td></tr>
+        <tr><td class="pin">outer leg (ON)</td><td>→ perfboard VBAT pad <span class="hole">(9,7)</span>. This wire is <b>VBAT</b>.</td></tr>
+        <tr><td class="pin">other outer leg</td><td class="none">nothing (snip it short)</td></tr>
+      </table>
+      <p class="what" style="margin-top:8px">Find the ON leg with a meter: slide the knob to the position you want as ON, then find the outer leg that beeps to the middle one.</p></div>
+
+    <div class="card"><h3>Inland Pro Micro</h3><p class="what">ATmega32U4, 5 V / 16 MHz version, run from the battery on RAW (VCC ≈ 4 V)</p>
+      <div class="conn"><b>Connections:</b> plated <b>through-holes</b> along both edges. <b>No pin headers</b> (the box has no room for them).
+        Push each wire through its hole from the top and solder it underneath.<br>
+        <b>Wire:</b> 30 AWG, about 4 cm to the perfboard.</div>
+      <table>
+        <tr><td class="pin">RAW hole</td><td>→ VBAT tie point <span class="hole">(17,3)</span><br><span class="what">battery in; the board's own regulator makes VCC</span></td></tr>
+        <tr><td class="pin">VCC hole</td><td>→ op-amp supply pad <span class="hole">(8,7)</span><br><span class="what">≈ 4 V out (battery − ~0.1 V)</span></td></tr>
+        <tr><td class="pin">GND hole</td><td>→ perfboard GND bus (row 0)</td></tr>
+        <tr><td class="pin">D9 hole</td><td>→ 68k resistor lead at <span class="hole">(4,7)</span><br><span class="what">LED brightness PWM</span></td></tr>
+        <tr><td class="pin">D7 hole</td><td>→ sensor socket pin 1 at <span class="hole">(2,2)</span><br><span class="what">powers the squeeze sensor</span></td></tr>
+        <tr><td class="pin">A0 hole</td><td>→ 4.7k resistor top lead at <span class="hole">(3,3)</span><br><span class="what">squeeze sensor reading</span></td></tr>
+        <tr><td class="pin">A1 hole</td><td>→ bottom 100k battery resistor, upper lead at <span class="hole">(9,3)</span><br><span class="what">battery voltage reading</span></td></tr>
+      </table>
+      <div class="warn">Pro Micro silkscreen labels vary between makers. Check them against the pinout card that came with yours.</div></div>
+
+    <div class="card"><h3>Ring LED</h3><p class="what">Luminus SST-10-G in the ring, plugs into the ring socket</p>
+      <div class="conn"><b>In the ring:</b> 2 × 30 AWG silicone wires run from the LED pads out of the ring edge and along the glove (~50 cm).<br>
+        <b>Box end:</b> solder them to the bare end of an <b>Adafruit 261 cable</b> (JST-PH <b>female plug</b>, red + black).
+        Use heat-shrink over each joint. The plug goes onto the <b>ring socket</b> (male header) on the perfboard.</div>
+      <table>
+        <tr class="is-done"><td class="pin">LED anode wire</td><td>→ cable <b>red</b> <span class="tag done">✓ DONE</span> → ring socket <b>+</b></td></tr>
+        <tr class="is-done"><td class="pin">LED cathode wire</td><td>→ cable <b>black</b> <span class="tag done">✓ DONE</span> → ring socket <b>−</b></td></tr>
+        <tr><td class="pin">LED middle pad</td><td class="none">thermal pad only: no wire</td></tr>
+      </table>
+      <p class="what" style="margin-top:8px">The cathode is the LED's chamfered-corner pad (see the LED datasheet).</p></div>
+
+    <div class="card"><h3>Squeeze sensor (FSR 402)</h3><p class="what">Interlink 34-00015, in the glove, plugs into the sensor socket</p>
+      <div class="conn"><b>Comes with:</b> a short plastic tail ending in 2 <b>metal male pins</b> (Interlink "solder tabs", 2.54 mm apart). They're factory-crimped on, so <b>no Clincher is needed</b>.<br>
+        <b>Do, either:</b><br>
+        A. <b>Solder</b> a 30 AWG wire to each pin. Grip the pin with pliers between the joint and the plastic as a heat sink. About 2 s per pin, pre-tinned wire, a little flux, iron kept off the plastic.<br>
+        B. <b>No heat:</b> push a 2-pin female header (or 2 female jumper ends) onto the pins, and fix it with heat-shrink or hot glue.<br>
+        Heat-shrink each pin, plus a larger piece over both pins and the tail end for strain relief. Run the wires along the glove to the bare end of the second
+        <b>Adafruit 261 cable</b> (JST-PH <b>female plug</b>). The plug goes onto the <b>sensor socket</b> (male header).</div>
+      <table>
+        <tr><td class="pin">pin 1</td><td>→ wire → cable red → sensor socket <b>pin 1</b></td></tr>
+        <tr><td class="pin">pin 2</td><td>→ wire → cable black → sensor socket <b>pin 2</b></td></tr>
+      </table>
+      <p class="what" style="margin-top:8px">An FSR has no polarity: either pin can go either way. Test it with <code>fsr_test.ino</code> before it goes in the glove. Colour-code or label the two plugs so you don't swap them (swapping them is harmless, but nothing works).</p></div>
+  </div>
+
+  <h2 id="perfboard">2. Perfboard parts</h2>
+  <div class="grid">
+    <div class="card"><h3>VBAT tie point (no regulator)</h3><p class="what">Hole (17,3), the old Pololu regulator VIN hole. The regulator was removed from the build.</p>
+      <div class="conn">The Pro Micro now runs straight off the battery through its <b>RAW</b> pin; its own regulator feeds VCC (≈ 4 V), which also powers the op-amp. (17,1), (17,2) and (17,4) stay empty.</div>
+      <table>
+        <tr><td class="pin"><span class="hole">(17,3)</span></td><td>→ top 100k battery resistor <span class="hole">(9,7)</span> <span class="tag ins">INSULATED</span><br>→ ring socket + <span class="hole">(2,7)</span> <span class="tag ins">INSULATED</span><br>→ Pro Micro RAW</td></tr>
+      </table></div>
+
+    <div class="card"><h3>Ring socket</h3><p class="what">JST S2B-PH-K-S right-angle <b>male header</b>, pins in col 2</p>
+      <div class="conn"><b>Mounting:</b> opening faces the wrist wall. The pins are 2 mm apart, so bend them out slightly to fit the 2.54 mm holes. The ring cable's <b>female plug</b> pushes in from outside the box.<br><b>Polarity:</b> plug the ring cable in first and see which pin its <b>red</b> wire lands on. That pin is <b>+</b> <span class="hole">(2,7)</span>.</div>
+      <table>
+        <tr><td class="pin">+ <span class="hole">(2,7)</span></td><td>→ VBAT tie point <span class="hole">(17,3)</span> <span class="tag ins">INSULATED</span></td></tr>
+        <tr><td class="pin">− <span class="hole">(2,6)</span></td><td>→ MOSFET drain <span class="hole">(10,7)</span> <span class="tag ins">INSULATED</span><br><b>Use your thickest wire: it carries up to 350 mA.</b></td></tr>
+      </table></div>
+
+    <div class="card"><h3>Sensor socket</h3><p class="what">JST S2B-PH-K-S right-angle <b>male header</b>, pins in col 2</p>
+      <div class="conn"><b>Mounting:</b> same as ring socket (bend the 2 mm pins out to 2.54 mm). The sensor cable's <b>female plug</b> goes in here. Either way round works.</div>
+      <table>
+        <tr><td class="pin">1 <span class="hole">(2,2)</span></td><td>→ Pro Micro D7</td></tr>
+        <tr><td class="pin">2 <span class="hole">(2,3)</span></td><td>→ 4.7k resistor top <span class="hole">(3,3)</span> → 100 nF sensor capacitor top <span class="hole">(4,3)</span> <span class="tag bridge">BRIDGE</span> along row 3</td></tr>
+      </table></div>
+
+    <div class="card"><h3>Op-amp (MCP6001)</h3><p class="what">MCP6001T-E/OT (SOT-23-5) on the DA-SOT23-6 adapter, pins in cols 5 and 8</p>
+      <div class="conn"><span class="tag done">✓ ON ADAPTER</span> <b>Mounting:</b> solder the tiny op-amp onto the adapter first (its pin-1 dot to pad 1; pad 5 stays empty), then solder the adapter's 6 <b>male header pins</b> through the perfboard.</div>
+      <table>
+        <tr><td class="pin">1 VOUT <span class="hole">(5,7)</span></td><td>→ 100 Ω resistor left end <span class="hole">(5,8)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td class="pin">2 VSS <span class="hole">(5,6)</span></td><td>→ GND bus (row 0) <span class="tag ins">INSULATED</span></td></tr>
+        <tr><td class="pin">3 VIN+ <span class="hole">(5,5)</span></td><td>→ <span class="hole">(5,4)</span> → 68k resistor bottom <span class="hole">(4,4)</span> <span class="tag bridge">BRIDGE</span><br><span class="hole">(5,4)</span> → 10k resistor top <span class="hole">(5,3)</span> → 1 µF capacitor top <span class="hole">(6,3)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td class="pin">4 VIN− <span class="hole">(8,5)</span></td><td>→ 1 Ω resistor top / MOSFET source at <span class="hole">(10,5)</span> <span class="tag ins">INSULATED</span><br><span class="what">It jumps over the top 100k battery resistor's hole (9,5).</span></td></tr>
+        <tr><td class="pin">5 <span class="hole">(8,6)</span></td><td class="none">nothing</td></tr>
+        <tr><td class="pin">6 VDD <span class="hole">(8,7)</span></td><td>→ Pro Micro VCC (≈ 4 V) <span class="tag ins">INSULATED</span></td></tr>
+      </table></div>
+
+    <div class="card"><h3>MOSFET (IRLZ44N)</h3><p class="what">TO-220, laid flat, printed face up, legs in col 10</p>
+      <div class="conn"><b>Mounting:</b> bend the 3 legs down 90° about 2.5 mm from the body, push them through col 10, and lay the body flat toward the elbow end.</div>
+      <table>
+        <tr><td class="pin">G <span class="hole">(10,8)</span></td><td>→ <span class="hole">(9,8)</span> → 100 Ω resistor right end <span class="hole">(8,8)</span> <span class="tag bridge">BRIDGE</span><br>→ 100k gate resistor right end <span class="hole">(10,9)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td class="pin">D <span class="hole">(10,7)</span></td><td>→ ring socket − <span class="hole">(2,6)</span> <span class="tag ins">INSULATED</span> (thick)</td></tr>
+        <tr><td class="pin">S <span class="hole">(10,6)</span></td><td>→ <span class="hole">(10,5)</span>: 1 Ω resistor top, and on to op-amp pin 4 <span class="tag bridge">BRIDGE</span></td></tr>
+      </table>
+      <p class="what" style="margin-top:8px">The metal tab is the drain. Keep bare wires from touching it.</p></div>
+
+    <div class="card"><h3>Resistors</h3><p class="what">all ¼ W, laid flat</p>
+      <table>
+        <tr><th>Resistor</th><th>Lead</th><th>Connects to</th></tr>
+        <tr><td class="pin" rowspan="2">68k<br><span class="what">(82k in the original plan)</span></td><td><span class="hole">(4,7)</span></td><td>← Pro Micro D9</td></tr>
+        <tr><td><span class="hole">(4,4)</span></td><td>→ op-amp pin 3 node <span class="hole">(5,4)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td class="pin" rowspan="2">10k</td><td><span class="hole">(5,3)</span></td><td>→ op-amp pin 3 node <span class="hole">(5,4)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td><span class="hole">(5,0)</span></td><td>→ GND bus</td></tr>
+        <tr><td class="pin" rowspan="2">100 Ω</td><td><span class="hole">(5,8)</span></td><td>→ op-amp pin 1 <span class="hole">(5,7)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td><span class="hole">(8,8)</span></td><td>→ MOSFET gate via <span class="hole">(9,8)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td class="pin" rowspan="2">100k (gate)</td><td><span class="hole">(10,9)</span></td><td>→ MOSFET gate <span class="hole">(10,8)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td><span class="hole">(7,9)</span></td><td>→ GND bus (row 0) <span class="tag ins">INSULATED</span></td></tr>
+        <tr><td class="pin" rowspan="2">1 Ω 1%</td><td><span class="hole">(10,5)</span></td><td>→ MOSFET source <span class="hole">(10,6)</span>, and op-amp pin 4 <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td><span class="hole">(10,2)</span></td><td>→ <span class="hole">(10,1)</span> → <span class="hole">(10,0)</span> GND bus <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td class="pin" rowspan="2">100k (battery, top)</td><td><span class="hole">(9,7)</span></td><td>→ VBAT (tie point (17,3), ring socket +)</td></tr>
+        <tr><td><span class="hole">(9,4)</span></td><td>→ bottom 100k battery resistor, upper lead <span class="hole">(9,3)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td class="pin" rowspan="2">100k (battery, bottom)</td><td><span class="hole">(9,3)</span></td><td>→ Pro Micro A1, 100 nF battery capacitor top <span class="hole">(8,3)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td><span class="hole">(9,0)</span></td><td>→ GND bus</td></tr>
+        <tr><td class="pin" rowspan="2">4.7k</td><td><span class="hole">(3,3)</span></td><td>→ sensor socket pin 2 <span class="hole">(2,3)</span>, 100 nF sensor capacitor top <span class="hole">(4,3)</span>, Pro Micro A0 <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td><span class="hole">(3,0)</span></td><td>→ GND bus</td></tr>
+      </table></div>
+
+    <div class="card"><h3>Capacitors</h3><p class="what">ceramic</p>
+      <table>
+        <tr><th>Capacitor</th><th>Lead</th><th>Connects to</th></tr>
+        <tr><td class="pin" rowspan="2">1 µF</td><td><span class="hole">(6,3)</span></td><td>→ 10k resistor top <span class="hole">(5,3)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td><span class="hole">(6,1)</span></td><td>→ <span class="hole">(6,0)</span> GND bus <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td class="pin" rowspan="2">100 nF (battery)</td><td><span class="hole">(8,3)</span></td><td>→ bottom 100k battery resistor, upper lead <span class="hole">(9,3)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td><span class="hole">(8,1)</span></td><td>→ <span class="hole">(8,0)</span> GND bus <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td class="pin" rowspan="2">100 nF (sensor)</td><td><span class="hole">(4,3)</span></td><td>→ 4.7k resistor top <span class="hole">(3,3)</span> <span class="tag bridge">BRIDGE</span></td></tr>
+        <tr><td><span class="hole">(4,1)</span></td><td>→ <span class="hole">(4,0)</span> GND bus <span class="tag bridge">BRIDGE</span></td></tr>
+      </table></div>
+
+    <div class="card"><h3>GND bus</h3>
+      <p>A bare wire along <b>row 0</b> from <span class="hole">(2,0)</span> to <span class="hole">(10,0)</span>, soldered to every hole it passes.</p></div>
+  </div>
+
+  <h2 id="nets">3. Same connections, grouped by net</h2>
+  <div class="card">
+    <p class="what" style="margin-top:0">Use this for continuity checks with a meter, battery unplugged. Colours match the perfboard image.</p>
+    <table>
+      <tr><th>Net</th><th>Everything on it</th></tr>
+      <tr><td class="pin"><span class="net" style="background:var(--vbat)"></span>VBAT</td><td>Power switch ON pin (to <span class="hole">(9,7)</span>), VBAT tie point <span class="hole">(17,3)</span>, Pro Micro RAW, top 100k battery resistor <span class="hole">(9,7)</span>, ring socket + <span class="hole">(2,7)</span></td></tr>
+      <tr><td class="pin"><span class="net" style="background:var(--gnd)"></span>GND</td><td>battery −, TP4056 B− / OUT−, Pro Micro GND, GND bus row 0, 10k resistor, 100k gate resistor <span class="hole">(7,9)</span>, 1 Ω resistor, bottom 100k battery resistor, 4.7k resistor, 1 µF capacitor, 100 nF battery capacitor, 100 nF sensor capacitor, op-amp pin 2</td></tr>
+      <tr><td class="pin"><span class="net" style="background:var(--v33)"></span>VCC</td><td>Pro Micro VCC (to <span class="hole">(8,7)</span>), op-amp pin 6</td></tr>
+      <tr><td class="pin"><span class="net" style="background:var(--ledk)"></span>LED−</td><td>Ring socket −, MOSFET drain</td></tr>
+      <tr><td class="pin"><span class="net" style="background:var(--sense)"></span>SENSE</td><td>MOSFET source, 1 Ω resistor top, op-amp pin 4</td></tr>
+      <tr><td class="pin"><span class="net" style="background:var(--gate)"></span>GATE</td><td>MOSFET gate, 100 Ω resistor <span class="hole">(8,8)</span>, 100k gate resistor <span class="hole">(10,9)</span></td></tr>
+      <tr><td class="pin"><span class="net" style="background:var(--opa)"></span>OPA_OUT</td><td>Op-amp pin 1, 100 Ω resistor <span class="hole">(5,8)</span></td></tr>
+      <tr><td class="pin"><span class="net" style="background:var(--set)"></span>SET</td><td>Op-amp pin 3, 68k resistor <span class="hole">(4,4)</span>, 10k resistor <span class="hole">(5,3)</span>, 1 µF capacitor <span class="hole">(6,3)</span></td></tr>
+      <tr><td class="pin"><span class="net" style="background:var(--pwm)"></span>PWM</td><td>Pro Micro D9, 68k resistor <span class="hole">(4,7)</span></td></tr>
+      <tr><td class="pin"><span class="net" style="background:var(--fpwr)"></span>FSR_PWR</td><td>Pro Micro D7, sensor socket pin 1</td></tr>
+      <tr><td class="pin"><span class="net" style="background:var(--fsig)"></span>FSR_SIG</td><td>Pro Micro A0, sensor socket pin 2, 4.7k resistor <span class="hole">(3,3)</span>, 100 nF sensor capacitor <span class="hole">(4,3)</span></td></tr>
+      <tr><td class="pin"><span class="net" style="background:var(--vsen)"></span>VSENSE</td><td>Pro Micro A1, top 100k battery resistor <span class="hole">(9,4)</span>, bottom 100k battery resistor <span class="hole">(9,3)</span>, 100 nF battery capacitor <span class="hole">(8,3)</span></td></tr>
+    </table>
+  </div>
+
+  <h2 id="checks">Before the first power-on</h2>
+  <div class="card">
+    <p style="margin-top:0">Check for shorts on the meter's continuity setting. <b>None of these should beep:</b></p>
+    <ol>
+      <li>VBAT ↔ GND</li>
+      <li>VCC ↔ GND</li>
+      <li>LED− ↔ GND</li>
+      <li>GATE ↔ SENSE</li>
+    </ol>
+    <p class="what">LED− to GND may show a diode reading (~0.5 V) in <b>one</b> direction only. That's the MOSFET's built-in
+      diode and is normal. Beeping in both directions means a short.</p>
+  </div>
+</main>
+</body>
+</html>

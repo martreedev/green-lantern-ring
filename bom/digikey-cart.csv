@@ -1,0 +1,11 @@
+﻿"Index","Quantity","Part Number","Manufacturer Part Number","Description","Unit of Measure","Customer Reference","Available","Backorder","Unit Price","Extended Price USD"
+"1","1","1214-SST-10-G-B130-F530CT-ND","SST-10-G-B130-F530","LED SST10 GREEN 3535","","","1","0","1.59000","$1.59"
+"2","1","MCP6001T-E/OTCT-ND","MCP6001T-E/OT","IC OP AMP 1CH SOT-23-5","","","1","0","0.35000","$0.35"
+"3","1","4695-DA-SOT23-6-P95-ND","DA-SOT23-6-P95","SOT23-6 TO DIP ADAPTER","","","1","0","2.55000","$2.55"
+"4","1","2183-2122-ND","2122","DC DC CONVERTER 3.3V 5.6W","","","1","0","9.95000","$9.95"
+"5","1","1027-1018-ND","34-00015","SENSOR RESISTIVE 3US ANALOG","","","1","0","9.35000","$9.35"
+"6","2","EB1534-ND","35655","RECLSBLE FSTNR RECT 0.750"" X 24""","","","2","0","6.03000","$12.06"
+"7","2","2223-SLW-883935-2A-D-ND","SLW-883935-2A-D","SWITCH SLIDE SPDT 0.5A 30V","","","2","0","0.47000","$0.94"
+"8","2","1528-261-ND","261","CABLE ASSY JST PH 2PIN 4""","","","2","0","0.75000","$1.50"
+"9","2","455-1719-ND","S2B-PH-K-S","CONN HEADER R/A 2POS 2MM","","","2","0","0.12000","$0.24"
+
